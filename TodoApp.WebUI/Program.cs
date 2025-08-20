@@ -1,7 +1,17 @@
+using Microsoft.EntityFrameworkCore;
+using TodoApp.Infrastructure.Context;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorPages();
+
+// Connection string’i al
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+
+// DbContext’i ekle
+builder.Services.AddDbContext<TodoAppDbContext>(options =>
+    options.UseSqlServer(connectionString));
 
 var app = builder.Build();
 
