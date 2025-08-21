@@ -2,7 +2,7 @@
 using TodoApp.Domain.Models;
 using TodoApp.Domain.ValueObjects;
 
-namespace TodoApp.Infrastructure.Context
+namespace TodoApp.Infrastructure.Persistences.Context
 {
     public class TodoAppDbContext : DbContext
     {

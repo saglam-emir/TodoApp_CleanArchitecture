@@ -6,9 +6,9 @@ using System.Threading.Tasks;
 using TodoApp.Contracts.Interfaces;
 using TodoApp.Domain.Enums;
 using TodoApp.Domain.Models;
-using TodoApp.Infrastructure.Context;
+using TodoApp.Infrastructure.Persistences.Context;
 
-namespace TodoApp.Infrastructure.Repositories
+namespace TodoApp.Infrastructure.Persistences.Repositories
 {
     public class TodoRepository : ITodoRepository
     {
