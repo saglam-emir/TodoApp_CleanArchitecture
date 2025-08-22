@@ -1,5 +1,4 @@
-﻿
-namespace TodoApp.Domain.ValueObjects;
+﻿namespace TodoApp.Domain.ValueObjects;
 
     public class Title
     {

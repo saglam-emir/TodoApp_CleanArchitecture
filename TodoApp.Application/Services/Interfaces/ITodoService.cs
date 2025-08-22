@@ -10,7 +10,6 @@ namespace TodoApp.Application.Services.Interfaces;
         Task<Guid> CreateAsync(CreateTodoRequest request);
         Task<bool> UpdateAsync(UpdateTodoRequest request);
         Task<bool> DeleteAsync(Guid id);
-        // special methods for ITodoService
-        Task<IEnumerable<TodoDto>> GetByStatusAsync(TodoStatus status);
-    }
+        Task<IEnumerable<TodoDto>> GetByStatusAsync(TodoStatus status); // special methods for ITodoService
+}
 

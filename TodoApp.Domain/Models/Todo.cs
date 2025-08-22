@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿
 using TodoApp.Domain.Abstractions;
 using TodoApp.Domain.Enums;
 using TodoApp.Domain.ValueObjects;
@@ -15,7 +11,7 @@ namespace TodoApp.Domain.Models;
         public TodoStatus Status { get; private set; }
         public DateRange? DateRange { get; private set; }
 
-        private Todo() { } // EF Core için parametresiz ctor
+        private Todo() { } // without parameters ctor method for EF Core
 
         public Todo(Title title, Description description, DateRange dateRange) : base()
         {
@@ -25,25 +21,10 @@ namespace TodoApp.Domain.Models;
             DateRange = dateRange;
         }
 
-        // Business Rules Methods
-        public void UpdateTitle(Title newTitle)
-        {
-            Title = newTitle;
-        }
-
-        public void UpdateDescription(Description newDescription)
-        {
-            Description = newDescription;
-        }
-
-        public void ChangeStatus(TodoStatus newStatus)
-        {
-            Status = newStatus;
-        }
-        public void UpdateDateRange(DateTime startDate, DateTime endDate)
-        {
-            DateRange?.UpdateDates(startDate, endDate);
-        }
-
+        // Updating Methods - todomanager
+        public void UpdateTitle(Title newTitle) => Title = newTitle;
+        public void UpdateDescription(Description newDescription) => Description = newDescription;
+        public void ChangeStatus(TodoStatus newStatus) => Status = newStatus;
+        public void UpdateDateRange(DateTime startDate, DateTime endDate) => DateRange?.UpdateDates(startDate, endDate);
     }
 

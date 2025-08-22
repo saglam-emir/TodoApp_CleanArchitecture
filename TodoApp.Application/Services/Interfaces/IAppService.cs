@@ -1,11 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿
 
-namespace TodoApp.Application.Services.Interfaces
-{
+namespace TodoApp.Application.Services.Interfaces;
     public interface IAppService<T> where T : class
     {
         // !!!!!! Unusing file !!!!!!!!!!
@@ -14,4 +9,3 @@ namespace TodoApp.Application.Services.Interfaces
         Task<Guid> CreateAsync(T entity);
 
     }
-}

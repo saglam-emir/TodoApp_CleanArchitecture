@@ -9,15 +9,15 @@ namespace TodoApp.Application.Mappings;
     {   
         public MappingProfile()
         {
-            // Entity to DTO mappings
-            CreateMap<Todo, TodoDto>()
+        // Entity to DTO mappings
+        CreateMap<Todo, TodoDto>()
                 .ForMember(d => d.Title, m => m.MapFrom(s => s.Title.Value))
                 .ForMember(d => d.Description, m => m.MapFrom(s => s.Description != null ? s.Description.Value : null))
                 .ForMember(d => d.StartDate, m => m.MapFrom(s => s.DateRange.StartDate))
                 .ForMember(d => d.EndDate, m => m.MapFrom(s => s.DateRange.EndDate));
 
-            // Create request -> Entity
-            CreateMap<CreateTodoRequest, Todo>()
+        // Create request -> Entity
+        CreateMap<CreateTodoRequest, Todo>()
                 .ConstructUsing(src =>
                     new Todo(
                         new Title(src.Title),
@@ -30,9 +30,5 @@ namespace TodoApp.Application.Mappings;
             // bu mapping sadece alan kopyalamak gerekirse referans, doğrudan kullanılmayacak.)
             CreateMap<UpdateTodoRequest, Todo>()
                 .ForAllMembers(opt => opt.Ignore());
-
-
         }
-
-
     }

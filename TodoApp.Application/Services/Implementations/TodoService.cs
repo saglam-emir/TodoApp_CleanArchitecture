@@ -67,6 +67,7 @@ namespace TodoApp.Application.Services.Implementations;
             await _updateValidator.ValidateAndThrowAsync(request);
 
             var entity = await _repo.GetByIdAsync(request.Id);
+
             if (entity == null) return false;
 
             // Domain davranışları ile güncelle

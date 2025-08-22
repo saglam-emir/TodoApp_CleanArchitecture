@@ -3,7 +3,7 @@ namespace TodoApp.Domain.ValueObjects;
     public class Description
     {
         public string Value { get; private set; } = default!;
-        private Description() { }
+        private Description() { } // EF Core entegration
 
         public Description(string value)
         {

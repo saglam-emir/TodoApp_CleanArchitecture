@@ -2,8 +2,7 @@
 using TodoApp.Domain.Models;
 using TodoApp.Domain.ValueObjects;
 
-namespace TodoApp.Infrastructure.Persistences.Context
-{
+namespace TodoApp.Infrastructure.Persistences.Context;
     public class TodoAppDbContext : DbContext
     {
         public TodoAppDbContext(DbContextOptions<TodoAppDbContext> options)
@@ -34,7 +33,7 @@ namespace TodoApp.Infrastructure.Persistences.Context
                 )
                 .HasMaxLength(500);
 
-            // ✅ DateRange’i Value Object (Owned Type) olarak ayarla
+            //  DateRange’i Value Object (Owned Type) olarak ayarla
             modelBuilder.Entity<Todo>()
                 .OwnsOne(t => t.DateRange, dr =>
                 {
@@ -46,4 +45,3 @@ namespace TodoApp.Infrastructure.Persistences.Context
             base.OnModelCreating(modelBuilder);
         }
     }
-}

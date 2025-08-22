@@ -1,15 +1,10 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using TodoApp.Contracts.Interfaces;
 using TodoApp.Domain.Enums;
 using TodoApp.Domain.Models;
 using TodoApp.Infrastructure.Persistences.Context;
 
-namespace TodoApp.Infrastructure.Persistences.Repositories
-{
+namespace TodoApp.Infrastructure.Persistences.Repositories;
     public class TodoRepository : ITodoRepository
     {
         private readonly TodoAppDbContext _context;
@@ -66,4 +61,3 @@ namespace TodoApp.Infrastructure.Persistences.Repositories
                                  .ToListAsync();
         }
     }
-}
