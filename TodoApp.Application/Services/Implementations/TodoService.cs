@@ -5,6 +5,7 @@ using TodoApp.Application.Services.Interfaces;
 using TodoApp.Contracts.Interfaces;
 using TodoApp.Domain.Enums;
 using TodoApp.Domain.Models;
+using TodoApp.Domain.Services;
 using TodoApp.Domain.ValueObjects;
 
 namespace TodoApp.Application.Services.Implementations;
@@ -15,20 +16,23 @@ namespace TodoApp.Application.Services.Implementations;
         private readonly IMapper _mapper;
         private readonly IValidator<CreateTodoRequest> _createValidator;
         private readonly IValidator<UpdateTodoRequest> _updateValidator;
+        private readonly TodoManager _manager;
 
-        public TodoService(
+    public TodoService(
             ITodoRepository repo,
             IMapper mapper,
             IValidator<CreateTodoRequest> createValidator,
-            IValidator<UpdateTodoRequest> updateValidator)
-        {
-            _repo = repo;
-            _mapper = mapper;
-            _createValidator = createValidator;
-            _updateValidator = updateValidator;
-        }
+            IValidator<UpdateTodoRequest> updateValidator,
+            TodoManager manager)
+    {
+        _repo = repo;
+        _mapper = mapper;
+        _createValidator = createValidator;
+        _updateValidator = updateValidator;
+        _manager = manager;
+    }
 
-        public async Task<IEnumerable<TodoDto>> GetAllAsync()
+    public async Task<IEnumerable<TodoDto>> GetAllAsync()
         {
             var entities = await _repo.GetAllAsync();
             return entities.Select(e => _mapper.Map<TodoDto>(e));
@@ -71,10 +75,10 @@ namespace TodoApp.Application.Services.Implementations;
             if (entity == null) return false;
 
             // Domain davranışları ile güncelle
-            entity.UpdateTitle(new Title(request.Title));
-            entity.UpdateDescription(string.IsNullOrWhiteSpace(request.Description) ? null : new Description(request.Description));
-            entity.ChangeStatus(request.Status);
-            entity.UpdateDateRange(request.StartDate, request.EndDate);
+            _manager.UpdateTitle(entity, new Title(request.Title));
+            _manager.UpdateDescription(entity, string.IsNullOrWhiteSpace(request.Description) ? null : new Description(request.Description));
+            _manager.ChangeStatus(entity, request.Status);
+            _manager.UpdateDateRange(entity, request.StartDate, request.EndDate);
 
             await _repo.UpdateAsync(entity);
             return true;
