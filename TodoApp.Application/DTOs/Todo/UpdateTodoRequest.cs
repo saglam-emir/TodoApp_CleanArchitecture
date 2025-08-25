@@ -1,7 +1,6 @@
 ﻿using TodoApp.Domain.Enums;
 
-namespace TodoApp.Application.DTOs.Todo
-{
+namespace TodoApp.Application.DTOs.Todo;
     public class UpdateTodoRequest
     {
         public Guid Id { get; set; }                         // we have to know id to update a item
@@ -11,4 +10,4 @@ namespace TodoApp.Application.DTOs.Todo
         public DateTime StartDate { get; set; }               // DateRange.StartDate
         public DateTime EndDate { get; set; }                 //DateRange
     }
-}
+

@@ -2,8 +2,7 @@
 using TodoApp.Domain.Models;
 using TodoApp.Domain.ValueObjects;
 
-namespace TodoApp.Domain.Services
-{
+namespace TodoApp.Domain.Services;
     public class TodoManager
     {
         public void UpdateTitle(Todo todo, Title newTitle)
@@ -26,4 +25,4 @@ namespace TodoApp.Domain.Services
             todo.DateRange?.UpdateDates(startDate, endDate);
         }
     }
-}
+

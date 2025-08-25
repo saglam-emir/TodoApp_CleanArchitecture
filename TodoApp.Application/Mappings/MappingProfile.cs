@@ -22,6 +22,7 @@ namespace TodoApp.Application.Mappings;
                     new Todo(
                         new Title(src.Title),
                         string.IsNullOrWhiteSpace(src.Description) ? null : new Description(src.Description),
+                        src.Status,
                         new DateRange(src.StartDate, src.EndDate)
                     )
                 );

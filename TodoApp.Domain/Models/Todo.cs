@@ -1,4 +1,6 @@
 ﻿
+using System.Buffers;
+using System.Reflection.Metadata;
 using TodoApp.Domain.Abstractions;
 using TodoApp.Domain.Enums;
 using TodoApp.Domain.ValueObjects;
@@ -13,11 +15,11 @@ namespace TodoApp.Domain.Models;
 
         private Todo() { } // without parameters ctor method for EF Core
 
-        public Todo(Title title, Description description, DateRange dateRange) : base()
+        public Todo(Title title, Description description, TodoStatus status, DateRange dateRange) : base()
         {
             Title = title;
             Description = description;
-            Status = TodoStatus.NotStarted; // Default State
+            Status = status; // Default State
             DateRange = dateRange;
         }
 

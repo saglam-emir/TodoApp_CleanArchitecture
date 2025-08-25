@@ -11,3 +11,4 @@ namespace TodoApp.Application.DTOs.Todo;
         public DateTime EndDate { get; set; }                 // DateRange
     }
 
+ 

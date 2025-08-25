@@ -18,21 +18,21 @@ namespace TodoApp.Application.Services.Implementations;
         private readonly IValidator<UpdateTodoRequest> _updateValidator;
         private readonly TodoManager _manager;
 
-    public TodoService(
-            ITodoRepository repo,
-            IMapper mapper,
-            IValidator<CreateTodoRequest> createValidator,
-            IValidator<UpdateTodoRequest> updateValidator,
-            TodoManager manager)
-    {
-        _repo = repo;
-        _mapper = mapper;
-        _createValidator = createValidator;
-        _updateValidator = updateValidator;
-        _manager = manager;
-    }
+        public TodoService(
+                ITodoRepository repo,
+                IMapper mapper,
+                IValidator<CreateTodoRequest> createValidator,
+                IValidator<UpdateTodoRequest> updateValidator,
+                TodoManager manager)
+        {
+            _repo = repo;
+            _mapper = mapper;
+            _createValidator = createValidator;
+            _updateValidator = updateValidator;
+            _manager = manager;
+        }
 
-    public async Task<IEnumerable<TodoDto>> GetAllAsync()
+        public async Task<IEnumerable<TodoDto>> GetAllAsync()
         {
             var entities = await _repo.GetAllAsync();
             return entities.Select(e => _mapper.Map<TodoDto>(e));
@@ -55,12 +55,13 @@ namespace TodoApp.Application.Services.Implementations;
             // Application validation (erken uyarı)
             await _createValidator.ValidateAndThrowAsync(request);
 
-            // DTO -> Domain (VO’lar)
-            var entity = new Todo(
-                new Title(request.Title),
-                string.IsNullOrWhiteSpace(request.Description) ? null : new Description(request.Description),
-                new DateRange(request.StartDate, request.EndDate)
-            );
+        // DTO -> Domain (VO’lar)
+        var entity = new Todo(
+            new Title(request.Title),
+            string.IsNullOrWhiteSpace(request.Description) ? null : new Description(request.Description),
+            request.Status,
+            new DateRange(request.StartDate, request.EndDate)
+        );
 
             await _repo.AddAsync(entity);
             return entity.Id;
