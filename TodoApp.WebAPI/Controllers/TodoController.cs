@@ -1,5 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using TodoApp.Application.DTOs.Todo;
 using TodoApp.Application.Services.Interfaces;
 using TodoApp.Domain.Enums;

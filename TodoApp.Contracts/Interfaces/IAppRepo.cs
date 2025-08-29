@@ -1,16 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿
 
 namespace TodoApp.Contracts.Interfaces;
     public interface IAppRepo<T> where T : class
     {
-        Task<T> GetByIdAsync(Guid id);
-        Task<IEnumerable<T>> GetAllAsync();
-        Task AddAsync(T entity);
-        Task UpdateAsync(T entity);
-        Task DeleteAsync(Guid id);
+        Task<T> GetByIdAsync(Guid id); // ? login(User user) {_repo.GetById(user.Id)} kullanımı gerçekleşebilir
+        Task<IEnumerable<T>> GetAllAsync(); // user list
+        Task AddAsync(T entity); // register / signup
+        Task UpdateAsync(T entity); // update user
+        Task DeleteAsync(Guid id); // remove user 
     }
 

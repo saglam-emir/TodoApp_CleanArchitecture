@@ -1,29 +1,61 @@
 using FluentValidation;
 using FluentValidation.AspNetCore;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using System.Reflection;
+using System.Text;
 using TodoApp.Application.Validations.Todo;
 using TodoApp.Domain.Services;
 using TodoApp.Infrastructure.Persistences.Context;
+using TodoApp.Infrastructure.Settings;
 using TodoApp.WebAPI.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Application ve Infrastructure servislerini ekleme
-builder.Services.AddApplication();      // Extension method
+// ==================================================
+// Application & Infrastructure servisleri
+// ==================================================
+builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 
-// Connection string’i al
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-
-// DbContext’i ekle
+// ==================================================
+// DbContext
+// ==================================================
 builder.Services.AddDbContext<TodoAppDbContext>(options =>
-    options.UseSqlServer(connectionString));
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-//  Controller desteði
-builder.Services.AddControllers();
+// ==================================================
+// JwtSettings -> IOptions pattern
+// ==================================================
+builder.Services.Configure<JwtSettings>(
+    builder.Configuration.GetSection("Jwt")
+);
 
-// ?? Controller desteði + FluentValidation
+// ==================================================
+// Authentication & JWT
+// ==================================================
+var jwtSection = builder.Configuration.GetSection("Jwt").Get<JwtSettings>();
+
+builder.Services
+    .AddAuthentication("Bearer")
+    .AddJwtBearer("Bearer", options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ValidIssuer = jwtSection.Issuer,
+            ValidAudience = jwtSection.Audience,
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(jwtSection.Secret))
+        };
+    });
+
+// ==================================================
+// Controllers + FluentValidation
+// ==================================================
 builder.Services.AddControllers()
     .AddFluentValidation(config =>
     {
@@ -31,38 +63,47 @@ builder.Services.AddControllers()
         config.AutomaticValidationEnabled = true;
     });
 
-// Tüm validator’larý bulunduðu assembly’den yükle
 builder.Services.AddValidatorsFromAssemblyContaining<CreateTodoValidator>();
 
-// Program.cs veya Infrastructure/Application extension method içinde
+// ==================================================
+// HttpContext Accessor & AutoMapper
+// ==================================================
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
+
+// ==================================================
+// Custom Services
+// ==================================================
 builder.Services.AddScoped<TodoManager>();
+// örn: builder.Services.AddScoped<IUserService, UserService>();
+// örn: builder.Services.AddScoped<IUserRepository, UserRepository>();
 
-
-
-//  Swagger / OpenAPI
+// ==================================================
+// Swagger
+// ==================================================
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-// ?? AutoMapper (Application assembly üzerinden mapping profilleri)
-builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
-
 var app = builder.Build();
 
-//  Development ortamýnda Swagger UI
+// ==================================================
+// Middleware pipeline
+// ==================================================
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI(c =>
     {
         c.SwaggerEndpoint("/swagger/v1/swagger.json", "TodoApp API v1");
-        c.RoutePrefix = string.Empty; // swagger root URL’den açýlsýn
+        c.RoutePrefix = string.Empty;
     });
 }
 
 app.UseHttpsRedirection();
+
+app.UseAuthentication();   // ?? JWT için gerekli
 app.UseAuthorization();
 
-//  Controller route mapping
 app.MapControllers();
 
 app.Run();

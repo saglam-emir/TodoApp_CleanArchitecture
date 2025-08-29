@@ -1,7 +1,4 @@
-﻿
-using System.Buffers;
-using System.Reflection.Metadata;
-using TodoApp.Domain.Abstractions;
+﻿using TodoApp.Domain.Abstractions;
 using TodoApp.Domain.Enums;
 using TodoApp.Domain.ValueObjects;
 
@@ -13,6 +10,11 @@ namespace TodoApp.Domain.Models;
         public TodoStatus Status { get; internal set; }
         public DateRange? DateRange { get; internal set; }
 
+        // User ile ilişki
+        public string? OwnerId { get; private set; }  // add to ctor 
+        public User Owner { get; private set; } = default!;
+
+
         private Todo() { } // without parameters ctor method for EF Core
 
         public Todo(Title title, Description description, TodoStatus status, DateRange dateRange) : base()
@@ -22,11 +24,5 @@ namespace TodoApp.Domain.Models;
             Status = status; // Default State
             DateRange = dateRange;
         }
-
-    //// Updating Methods - todomanager
-    //public void UpdateTitle(Title newTitle) => Title = newTitle;
-    //public void UpdateDescription(Description newDescription) => Description = newDescription;
-    //public void ChangeStatus(TodoStatus newStatus) => Status = newStatus;
-    //public void UpdateDateRange(DateTime startDate, DateTime endDate) => DateRange?.UpdateDates(startDate, endDate);
-}
+    }
 

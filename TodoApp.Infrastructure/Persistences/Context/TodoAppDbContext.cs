@@ -1,9 +1,11 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using TodoApp.Domain.Models;
 using TodoApp.Domain.ValueObjects;
 
-namespace TodoApp.Infrastructure.Persistences.Context;
-    public class TodoAppDbContext : DbContext
+namespace TodoApp.Infrastructure.Persistences.Context
+{
+    public class TodoAppDbContext : IdentityDbContext<User>
     {
         public TodoAppDbContext(DbContextOptions<TodoAppDbContext> options)
             : base(options)
@@ -14,17 +16,23 @@ namespace TodoApp.Infrastructure.Persistences.Context;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            modelBuilder.Entity<Todo>().HasKey(t => t.Id);
+            base.OnModelCreating(modelBuilder); // Identity tabloları
 
+            // Todo Key
+            modelBuilder.Entity<Todo>()
+                .HasKey(t => t.Id);
+
+            // Title ValueObject -> string
             modelBuilder.Entity<Todo>()
                 .Property(t => t.Title)
                 .HasConversion(
-                    v => v.Value, // Title ValueObject -> string
+                    v => v.Value,
                     v => new Title(v)
                 )
                 .IsRequired()
                 .HasMaxLength(100);
 
+            // Description ValueObject -> string (nullable)
             modelBuilder.Entity<Todo>()
                 .Property(t => t.Description)
                 .HasConversion(
@@ -33,7 +41,7 @@ namespace TodoApp.Infrastructure.Persistences.Context;
                 )
                 .HasMaxLength(500);
 
-            //  DateRange’i Value Object (Owned Type) olarak ayarla
+            // DateRange ValueObject (Owned Type)
             modelBuilder.Entity<Todo>()
                 .OwnsOne(t => t.DateRange, dr =>
                 {
@@ -41,7 +49,18 @@ namespace TodoApp.Infrastructure.Persistences.Context;
                     dr.Property(p => p.EndDate).HasColumnName("EndDate");
                 });
 
+            // *** OwnerId: Zorunlu + Varsayılan DEĞER YOK ***
+            modelBuilder.Entity<Todo>()
+                .Property(t => t.OwnerId)
+                .IsRequired()                    // NOT NULL
+                .HasMaxLength(450);              // Identity Id ile uyumlu (nvarchar(450))
 
-            base.OnModelCreating(modelBuilder);
+            // Todo -> User ilişkisi (User tarafında koleksiyon yok)
+            modelBuilder.Entity<Todo>()
+                .HasOne(t => t.Owner)
+                .WithMany()                      // User tarafında navigation property yok
+                .HasForeignKey(t => t.OwnerId)
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
+}

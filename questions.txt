@@ -1,0 +1,8 @@
+1- Application/ UserDto sýnýfý yanýna registerdto ve logindto açma fikri best practice için daha iyi olmaz mý ?
+fullname lastname ve email ayrýlabilir 
+
+2- json ile dönen hata mesajlarý arayüz üzerinde görüntülenemeyince sorun olabilir. Genel bir hata mesaj yapýsý çýkartýlabilir (middleware)
+
+3- mimari yapýsýnýn kullanýmý açýsýndan db deðiþikliði denenebilir
+
+4- kullanýcýnýn kendi ownerýdsine göre görevlerini listeleyebilmesi gerekir 

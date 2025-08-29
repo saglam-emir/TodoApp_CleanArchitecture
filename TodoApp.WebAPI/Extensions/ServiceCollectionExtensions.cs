@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using TodoApp.Application.Helpers;
 using TodoApp.Application.Services.Implementations;
 using TodoApp.Application.Services.Interfaces;
 using TodoApp.Contracts.Interfaces;
@@ -16,6 +17,7 @@ public static class ServiceCollectionExtensions
 
         // Repository registration
         services.AddScoped<ITodoRepository, TodoRepository>();
+        services.AddScoped<IUserRepo, UserRepository>();
 
         return services;
     }
@@ -24,6 +26,8 @@ public static class ServiceCollectionExtensions
     {
         // Service registration
         services.AddScoped<ITodoService, TodoService>();
+        services.AddScoped<IUserService, UserService>();
+        services.AddScoped<ITokenService, JwtTokenService>();
 
         return services;
     }

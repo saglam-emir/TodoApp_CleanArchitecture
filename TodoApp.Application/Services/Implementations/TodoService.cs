@@ -1,5 +1,7 @@
 ﻿using AutoMapper;
 using FluentValidation;
+using Microsoft.AspNetCore.Http;
+using System.Security.Claims;
 using TodoApp.Application.DTOs.Todo;
 using TodoApp.Application.Services.Interfaces;
 using TodoApp.Contracts.Interfaces;
@@ -7,6 +9,7 @@ using TodoApp.Domain.Enums;
 using TodoApp.Domain.Models;
 using TodoApp.Domain.Services;
 using TodoApp.Domain.ValueObjects;
+
 
 namespace TodoApp.Application.Services.Implementations;
 
@@ -17,20 +20,22 @@ namespace TodoApp.Application.Services.Implementations;
         private readonly IValidator<CreateTodoRequest> _createValidator;
         private readonly IValidator<UpdateTodoRequest> _updateValidator;
         private readonly TodoManager _manager;
-
-        public TodoService(
+        private readonly IHttpContextAccessor _httpContextAccessor; // ✅ login user bilgisi için
+    public TodoService(
                 ITodoRepository repo,
                 IMapper mapper,
                 IValidator<CreateTodoRequest> createValidator,
                 IValidator<UpdateTodoRequest> updateValidator,
-                TodoManager manager)
-        {
-            _repo = repo;
-            _mapper = mapper;
-            _createValidator = createValidator;
-            _updateValidator = updateValidator;
-            _manager = manager;
-        }
+                TodoManager manager,
+                IHttpContextAccessor httpContextAccessor)
+    {
+        _repo = repo;
+        _mapper = mapper;
+        _createValidator = createValidator;
+        _updateValidator = updateValidator;
+        _manager = manager;
+        _httpContextAccessor = httpContextAccessor;
+    }
 
         public async Task<IEnumerable<TodoDto>> GetAllAsync()
         {
@@ -55,13 +60,20 @@ namespace TodoApp.Application.Services.Implementations;
             // Application validation (erken uyarı)
             await _createValidator.ValidateAndThrowAsync(request);
 
-        // DTO -> Domain (VO’lar)
-        var entity = new Todo(
-            new Title(request.Title),
-            string.IsNullOrWhiteSpace(request.Description) ? null : new Description(request.Description),
-            request.Status,
-            new DateRange(request.StartDate, request.EndDate)
-        );
+            // 2. Login user Id al
+            var userId = _httpContextAccessor.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+                throw new UnauthorizedAccessException("User didnt login !");
+
+
+            // DTO -> Domain (VO’lar)
+            var entity = new Todo(
+                    new Title(request.Title),
+                    string.IsNullOrWhiteSpace(request.Description) ? null : new Description(request.Description),
+                    request.Status,
+                    new DateRange(request.StartDate, request.EndDate)
+                    // logined OwnerId
+            );
 
             await _repo.AddAsync(entity);
             return entity.Id;
