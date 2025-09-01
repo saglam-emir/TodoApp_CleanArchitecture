@@ -20,14 +20,15 @@ namespace TodoApp.Application.Mappings;
                     .ForMember(d => d.StartDate, m => m.MapFrom(s => s.DateRange.StartDate))
                     .ForMember(d => d.EndDate, m => m.MapFrom(s => s.DateRange.EndDate));
 
-            // Create request -> Entity
+        // Create request -> Entity
             CreateMap<CreateTodoRequest, Todo>()
                     .ConstructUsing(src =>
                         new Todo(
                             new Title(src.Title),
                             string.IsNullOrWhiteSpace(src.Description) ? null : new Description(src.Description),
                             src.Status,
-                            new DateRange(src.StartDate, src.EndDate)// OwnerId will be set in the service layer
+                            new DateRange(src.StartDate, src.EndDate),// OwnerId will be set in the service layer
+                            src.OwnerId
                         )
                     );
 

@@ -25,9 +25,10 @@ namespace TodoApp.Application.Helpers
                 Subject = new ClaimsIdentity(new[]
                 {
                 new Claim(JwtRegisteredClaimNames.Sub, userId),
+                new Claim(ClaimTypes.NameIdentifier, userId), 
                 new Claim(ClaimTypes.Email, email),
                 new Claim(ClaimTypes.Role, role)
-            }),
+                }),
                 Expires = DateTime.UtcNow.AddHours(double.Parse(_configuration["Jwt:ExpiresInHours"])),
                 Issuer = _configuration["Jwt:Issuer"],
                 Audience = _configuration["Jwt:Audience"],

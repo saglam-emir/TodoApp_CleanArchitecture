@@ -10,4 +10,5 @@ namespace TodoApp.Application.DTOs.Todo;
         public TodoStatus Status { get; set; }
         public DateTime StartDate { get; set; }               // DateRange.StartDate
         public DateTime EndDate { get; set; }                 // DateRange.EndDate
-    }
+        public Guid OwnerId { get; private set; }  // User ile ilişki
+}

@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using TodoApp.Domain.Models;
 using TodoApp.Domain.ValueObjects;
 
@@ -49,18 +50,23 @@ namespace TodoApp.Infrastructure.Persistences.Context
                     dr.Property(p => p.EndDate).HasColumnName("EndDate");
                 });
 
+
+            // Guid <-> string conversion for OwnerId
+            var guidToStringConverter = new ValueConverter<Guid, string>(
+                g => g.ToString(),           // Guid → string (db'ye kaydet)
+                s => Guid.Parse(s)           // string → Guid (db'den oku)
+            );
             // *** OwnerId: Zorunlu + Varsayılan DEĞER YOK ***
             modelBuilder.Entity<Todo>()
                 .Property(t => t.OwnerId)
+                .HasConversion(guidToStringConverter)
                 .IsRequired()                    // NOT NULL
                 .HasMaxLength(450);              // Identity Id ile uyumlu (nvarchar(450))
 
             // Todo -> User ilişkisi (User tarafında koleksiyon yok)
             modelBuilder.Entity<Todo>()
-                .HasOne(t => t.Owner)
-                .WithMany()                      // User tarafında navigation property yok
-                .HasForeignKey(t => t.OwnerId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .Property(t => t.OwnerId)
+                .IsRequired();
         }
     }
 }

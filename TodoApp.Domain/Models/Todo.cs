@@ -11,18 +11,18 @@ namespace TodoApp.Domain.Models;
         public DateRange? DateRange { get; internal set; }
 
         // User ile ilişki
-        public string? OwnerId { get; private set; }  // add to ctor 
-        public User Owner { get; private set; } = default!;
+        public Guid OwnerId { get; private set; }  // add to ctor 
 
 
         private Todo() { } // without parameters ctor method for EF Core
 
-        public Todo(Title title, Description description, TodoStatus status, DateRange dateRange) : base()
+        public Todo(Title title, Description description, TodoStatus status, DateRange dateRange, Guid ownerId) : base()
         {
             Title = title;
             Description = description;
             Status = status; // Default State
             DateRange = dateRange;
+            OwnerId = ownerId;
         }
     }
 

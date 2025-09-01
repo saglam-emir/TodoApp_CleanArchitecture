@@ -65,13 +65,15 @@ namespace TodoApp.Application.Services.Implementations;
             if (string.IsNullOrEmpty(userId))
                 throw new UnauthorizedAccessException("User didnt login !");
 
+            var ownerGuid = Guid.Parse(userId);
 
             // DTO -> Domain (VO’lar)
             var entity = new Todo(
                     new Title(request.Title),
                     string.IsNullOrWhiteSpace(request.Description) ? null : new Description(request.Description),
                     request.Status,
-                    new DateRange(request.StartDate, request.EndDate)
+                    new DateRange(request.StartDate, request.EndDate),
+                    ownerGuid
                     // logined OwnerId
             );
 
